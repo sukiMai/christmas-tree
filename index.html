@@ -302,8 +302,10 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
             if(cp){
                 setMode('FOCUS'); 
                 STATE.focusTarget=cp; 
+                window.__toast&&window.__toast('抓图：聚焦到一张照片');
             } else {
                 setMode('SCATTER');
+                window.__toast&&window.__toast('抓图：没有照片，已散开');
             }
         };
         
@@ -702,4 +704,18 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
         })();
 
         init();
-    </script></body></html>
+    </script><div id="diag-bar"></div>
+<style>#diag-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:rgba(130,0,0,.9);color:#fff;font:12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;padding:6px 10px;white-space:pre-wrap;word-break:break-all}</style>
+<script>
+(function(){
+  var bar=document.getElementById('diag-bar');
+  function show(m){ if(!bar)return; bar.dataset.err='1'; bar.style.display='block'; bar.textContent=m; }
+  window.__diag=show;
+  window.__toast=function(m){ if(!bar)return; bar.dataset.err=''; bar.style.display='block'; bar.textContent=m; clearTimeout(window.__toastT); window.__toastT=setTimeout(function(){ if(!bar.dataset.err) bar.style.display='none'; },2600); };
+  var ua=navigator.userAgent||'';
+  if(/MicroMessenger|MQQBrowser|QQ\/|Weibo|AlipayClient|baiduboxapp/i.test(ua)){ show('微信/QQ 内置浏览器：摄像头手势不可用。请点右上角「…」→ 在浏览器打开（Safari / Chrome）。'); }
+  window.addEventListener('error',function(e){ show('JS 错误：'+(e.message||'资源加载失败 '+((e.target&&e.target.src)||''))+' @'+((e.filename||'').split('/').pop())+':'+(e.lineno||'')); },true);
+  window.addEventListener('unhandledrejection',function(e){ var r=e.reason; show('异步错误：'+((r&&(r.message||r))||'')); });
+})();
+</script>
+</body></html>
