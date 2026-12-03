@@ -248,7 +248,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 if(ms){ bgmAudio.src=URL.createObjectURL(ms); if(EXPORTED_DATA) { document.body.addEventListener('click', () => { if(!isMusicPlaying) toggleMusicPlay(); }, { once: true }); } updatePlayBtnUI(false); } 
             } catch(e){console.warn(e);}
             
-            initMediaPipe(); 
+            /* gesture model deferred: loads on demand */ 
             initDraggableTitle();
             
             setMode('TREE');
@@ -532,7 +532,7 @@ window.addEventListener('keydown', (e) => {
             await startCamera();
             try {
                 const v = await FilesetResolver.forVisionTasks("https://fastly.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm");
-                const opts = (delegate) => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: delegate }, runningMode: "VIDEO", numHands: 1 });
+                const opts = (delegate) => ({ baseOptions: { modelAssetPath: "https://fastly.jsdelivr.net/gh/faunris/ai-hand-tracking@main/data/hand_landmarker.task", delegate: delegate }, runningMode: "VIDEO", numHands: 1 });
                 try { handLandmarker = await HandLandmarker.createFromOptions(v, opts("GPU")); }
                 catch (errGPU) { console.warn('GPU delegate failed, retry CPU', errGPU); handLandmarker = await HandLandmarker.createFromOptions(v, opts("CPU")); }
                 predictWebcam();
@@ -687,7 +687,7 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
             bind('mb-tree', () => window.setMode('TREE'));
             bind('mb-scatter', () => window.setMode('SCATTER'));
             bind('mb-grab', () => window.triggerPhotoGrab());
-            bind('mb-cam', () => window.toggleCameraDisplay());
+            bind('mb-cam', () => { if (!handLandmarker) { window.__toast&&window.__toast('正在加载手势模型（约 7.5MB，首次稍慢）…'); initMediaPipe(); } else { window.toggleCameraDisplay(); } });
             bind('mb-settings', () => { if (window.__sheet) window.__sheet(!window.__sheetOpen); });
 
             const XMAS_BGM=(()=>{const N={C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00};const MM=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',0.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',0.5],['F5',1],['E5',1],['E5',1],['E5',0.5],['E5',0.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',0.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',0.5],['F5',1],['E5',1],['E5',1],['E5',0.5],['E5',0.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];const BEAT=0.42;let ctx=null,gain=null,nextT=0,on=false,timer=null;const note=(t,f,d,v)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d*0.92);o.connect(g).connect(gain);o.start(t);o.stop(t+d*0.96);const o2=ctx.createOscillator(),g2=ctx.createGain();o2.type='sine';o2.frequency.value=f*2;g2.gain.setValueAtTime(0.0001,t);g2.gain.linearRampToValueAtTime(v*0.4,t+0.008);g2.gain.exponentialRampToValueAtTime(0.0001,t+d*0.5);o2.connect(g2).connect(gain);o2.start(t);o2.stop(t+d*0.55);};const sched=()=>{if(!on)return;clearTimeout(timer);let t=Math.max(nextT,ctx.currentTime+0.12);nextT=t;for(const [n,d] of MM){note(t,N[n],d*BEAT*0.95,0.2);t+=d*BEAT;}timer=setTimeout(sched,Math.max(800,(t-ctx.currentTime-1.5)*1000));};return {start(){if(ctx){if(!on){on=true;gain.gain.setTargetAtTime(0.45,ctx.currentTime,0.2);sched();}ctx.resume().catch(()=>{});return;}ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);on=true;gain.gain.setTargetAtTime(0.45,ctx.currentTime,0.4);nextT=0;sched();},toggle(){if(!ctx){this.start();return true;}on=!on;if(on){gain.gain.setTargetAtTime(0.45,ctx.currentTime,0.12);sched();}else{gain.gain.setTargetAtTime(0,ctx.currentTime,0.12);clearTimeout(timer);timer=null;}return on;}};})();
