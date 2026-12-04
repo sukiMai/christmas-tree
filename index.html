@@ -657,7 +657,7 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
             document.body.classList.toggle('pseudo-fs', !!on);
             if (window.setHideUI) window.setHideUI(!!on);
         };
-        window.toggleFullScreen = function () {
+        window.toggleFullScreen = function () { try {
             const el = document.documentElement;
             const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen || el.msRequestFullscreen;
             const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
@@ -666,7 +666,7 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
             if (document.body.classList.contains('pseudo-fs')) { window.setPseudoFS(false); return; }
             if (!req) { window.setPseudoFS(true); return; }
             try { const p = req.call(el); if (p && p.catch) p.catch(() => window.setPseudoFS(true)); }
-            catch (e) { window.setPseudoFS(true); }
+            catch (e) { window.setPseudoFS(true); } } catch (__e) { try { window.setPseudoFS(true); } catch (__e2) {} }
         };
 
         (function mobileInput() {
@@ -734,7 +734,7 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
   window.__toast=function(m){ if(!bar)return; bar.dataset.err=''; bar.style.display='block'; bar.textContent=m; clearTimeout(window.__toastT); window.__toastT=setTimeout(function(){ if(!bar.dataset.err) bar.style.display='none'; },2600); };
   var ua=navigator.userAgent||'';
   if(/MicroMessenger|MQQBrowser|QQ\/|Weibo|AlipayClient|baiduboxapp/i.test(ua)){ show('微信/QQ 内置浏览器：摄像头手势不可用。请点右上角「…」→ 在浏览器打开（Safari / Chrome）。'); }
-  window.addEventListener('error',function(e){ show('JS 错误：'+(e.message||'资源加载失败 '+((e.target&&e.target.src)||''))+' @'+((e.filename||'').split('/').pop())+':'+(e.lineno||'')); },true);
+  window.addEventListener('error',function(e){ var msg=e.message||''; if(/^Script error\.?$/i.test(msg)){ console.warn('[diag] 跨域脚本错误（无详情，通常来自浏览器注入脚本或扩展，不影响使用）', e.target||''); return; } show('JS 错误：'+(msg||'资源加载失败 '+((e.target&&e.target.src)||''))+' @'+((e.filename||'').split('/').pop())+':'+(e.lineno||'')); },true);
   window.addEventListener('unhandledrejection',function(e){ var r=e.reason; show('异步错误：'+((r&&(r.message||r))||'')); });
 })();
 </script>
