@@ -37,7 +37,7 @@
 
         #left-sidebar, .bottom-left-panel { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
         .panel-hidden { transform: translateX(calc(-1 * var(--panel-width) - 50px)) scale(var(--ui-scale)) !important; opacity: 0 !important; pointer-events: none !important; }
-        .hidden { display: none !important; } #exit-fs-btn{display:none;position:fixed;top:12px;right:12px;z-index:99999;padding:7px 13px;border-radius:8px;background:rgba(8,20,36,.72);color:#e8cf8a;border:1px solid rgba(212,175,55,.45);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} body.pseudo-fs #left-sidebar,body.pseudo-fs #mobile-bar,body.pseudo-fs #top-right-controls,body.pseudo-fs #webcam-wrapper,body.pseudo-fs #hint,body.pseudo-fs #diag-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s} body.pseudo-fs #exit-fs-btn{display:block}
+        .hidden { display: none !important; } #exit-fs-btn{display:none;position:fixed;top:12px;right:12px;z-index:99999;padding:7px 13px;border-radius:8px;background:rgba(8,20,36,.72);color:#e8cf8a;border:1px solid rgba(212,175,55,.45);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} body.pseudo-fs #left-sidebar,body.pseudo-fs #mobile-bar,body.pseudo-fs #webcam-wrapper,body.pseudo-fs #hint,body.pseudo-fs #diag-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s} body.pseudo-fs #exit-fs-btn{display:block}
 body.pseudo-fs #canvas-container canvas{transform:scale(1.06);transition:transform .35s ease}
 body.pseudo-fs #title-container{transform:scale(.92);transition:transform .35s ease}
 body.pseudo-fs #mobile-bar,body.pseudo-fs #left-sidebar{display:none !important} body.hide-ui #left-sidebar,body.hide-ui #mobile-bar,body.hide-ui #hint,body.hide-ui #webcam-wrapper,body.hide-ui #hud,body.hide-ui #top-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s}
@@ -175,7 +175,7 @@ body.pseudo-fs #mobile-bar,body.pseudo-fs #left-sidebar{display:none !important}
             }
             .mbtn b { font-size: 19px; font-weight: 400; line-height: 1; }
             .mbtn:active { background: rgba(212,175,55,0.24); color: #fff; }
-            #mobile-bar.hidden { display: none !important; } #exit-fs-btn{display:none;position:fixed;top:12px;right:12px;z-index:99999;padding:7px 13px;border-radius:8px;background:rgba(8,20,36,.72);color:#e8cf8a;border:1px solid rgba(212,175,55,.45);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} body.pseudo-fs #left-sidebar,body.pseudo-fs #mobile-bar,body.pseudo-fs #top-right-controls,body.pseudo-fs #webcam-wrapper,body.pseudo-fs #hint,body.pseudo-fs #diag-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s} body.pseudo-fs #exit-fs-btn{display:block}
+            #mobile-bar.hidden { display: none !important; } #exit-fs-btn{display:none;position:fixed;top:12px;right:12px;z-index:99999;padding:7px 13px;border-radius:8px;background:rgba(8,20,36,.72);color:#e8cf8a;border:1px solid rgba(212,175,55,.45);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} body.pseudo-fs #left-sidebar,body.pseudo-fs #mobile-bar,body.pseudo-fs #webcam-wrapper,body.pseudo-fs #hint,body.pseudo-fs #diag-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s} body.pseudo-fs #exit-fs-btn{display:block}
 body.pseudo-fs #canvas-container canvas{transform:scale(1.06);transition:transform .35s ease}
 body.pseudo-fs #title-container{transform:scale(.92);transition:transform .35s ease}
 body.pseudo-fs #mobile-bar,body.pseudo-fs #left-sidebar{display:none !important} body.hide-ui #left-sidebar,body.hide-ui #mobile-bar,body.hide-ui #hint,body.hide-ui #webcam-wrapper,body.hide-ui #hud,body.hide-ui #top-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s}
@@ -749,38 +749,46 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
   window.addEventListener('unhandledrejection',function(e){ var r=e.reason; show('异步错误：'+((r&&(r.message||r))||'')); });
   /* ==== 全屏兜底：不依赖主脚本，直接绑按钮 ==== */
   (function () {
-    function pseudo(on) { try { document.body.classList.toggle('pseudo-fs', !!on); if (window.setHideUI) window.setHideUI(!!on); } catch (e) {} }
+    function pseudo(on) {
+      try {
+        document.body.classList.toggle('pseudo-fs', !!on);
+        if (window.setHideUI) window.setHideUI(!!on);
+        if (!on) { try { document.body.classList.remove('hide-ui'); } catch (e) {} }
+      } catch (e) {}
+    }
+    function isFS() { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || document.webkitIsFullScreen); }
+    function enterPseudo(msg) { pseudo(true); if (window.__toast && msg) window.__toast(msg); }
     window.__fsFallback = function () {
       try {
+        if (document.body.classList.contains('pseudo-fs')) { pseudo(false); if (window.__toast) window.__toast('已退出全屏'); return; }
+        if (isFS()) {
+          var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (ex) { try { ex.call(document); } catch (e) {} }
+          pseudo(false);
+          return;
+        }
         var el = document.documentElement;
         var req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen || el.msRequestFullscreen;
-        var exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-        var active = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-        if (active) { if (exit) { try { exit.call(document); } catch (e) {} } return; }
-        if (document.body.classList.contains('pseudo-fs')) { pseudo(false); return; }
-        if (!req) { pseudo(true); if (window.__toast) window.__toast('已进入全屏（伪），再点一次退出'); return; }
+        if (!req) { enterPseudo('已进入全屏（伪），再点一次退出'); return; }
         var p = req.call(el);
-        setTimeout(function () {
-          var now = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || (document.webkitIsFullScreen === true ? el : null);
-          if (!now) { pseudo(true); if (window.__toast) window.__toast('已进入全屏（伪），再点一次退出'); }
-        }, 350);
-        if (p && p.catch) p.catch(function () { pseudo(true); if (window.__toast) window.__toast('浏览器拒绝真全屏，已切换伪全屏'); });
-      } catch (e) { pseudo(true); }
+        if (p && p.catch) p.catch(function () { enterPseudo('浏览器拒绝真全屏，已切换伪全屏'); });
+        setTimeout(function () { if (!isFS() && !document.body.classList.contains('pseudo-fs')) enterPseudo('已进入全屏（伪），再点一次退出'); }, 350);
+      } catch (e) { enterPseudo('已进入全屏（伪），再点一次退出'); }
     };
-    var b = document.getElementById('fs-btn');
-    if (b) {
-      b.onclick = null;
-      b.addEventListener('click', function (ev) {
-        ev.preventDefault(); ev.stopPropagation();
-        if (typeof window.__toast === 'function') window.__toast('尝试全屏…');
-        setTimeout(function () { window.__fsFallback(); }, 20);
-      }, false);
+    function tap(el, handler) {
+      if (!el) return;
+      el.onclick = null;
+      el.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); handler(ev); }, false);
+      el.addEventListener('touchend', function (ev) { ev.preventDefault(); ev.stopPropagation(); handler(ev); }, { passive: false });
     }
-    var x = document.getElementById('exit-fs-btn');
-    if (x) {
-      x.onclick = null;
-      x.addEventListener('click', function (ev) { ev.preventDefault(); pseudo(false); }, false);
-    }
+    tap(document.getElementById('fs-btn'), function () {
+      if (window.__toast) window.__toast(document.body.classList.contains('pseudo-fs') ? '退出全屏…' : '尝试全屏…');
+      setTimeout(function () { window.__fsFallback(); }, 20);
+    });
+    tap(document.getElementById('exit-fs-btn'), function () {
+      pseudo(false);
+      if (window.__toast) window.__toast('已退出全屏');
+    });
   })();
 })();
 </script>
