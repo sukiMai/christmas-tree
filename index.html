@@ -32,7 +32,7 @@
 
         #left-sidebar, .bottom-left-panel { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
         .panel-hidden { transform: translateX(calc(-1 * var(--panel-width) - 50px)) scale(var(--ui-scale)) !important; opacity: 0 !important; pointer-events: none !important; }
-        .hidden { display: none !important; }
+        .hidden { display: none !important; } body.hide-ui #left-sidebar,body.hide-ui #mobile-bar,body.hide-ui #hint,body.hide-ui #webcam-wrapper,body.hide-ui #hud,body.hide-ui #top-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s}
 
         #left-sidebar { position: absolute; top: 15px; left: 15px; width: var(--panel-width); height: calc(100vh - 30px); display: flex; flex-direction: column; gap: 8px; z-index: 20; pointer-events: none; transform: scale(var(--ui-scale)); transform-origin: top left; }
         .scroll-content { flex: 1; overflow-y: auto; pointer-events: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
@@ -167,7 +167,7 @@
             }
             .mbtn b { font-size: 19px; font-weight: 400; line-height: 1; }
             .mbtn:active { background: rgba(212,175,55,0.24); color: #fff; }
-            #mobile-bar.hidden { display: none !important; }
+            #mobile-bar.hidden { display: none !important; } body.hide-ui #left-sidebar,body.hide-ui #mobile-bar,body.hide-ui #hint,body.hide-ui #webcam-wrapper,body.hide-ui #hud,body.hide-ui #top-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s}
         }
         @media (max-width: 900px) and (max-height: 460px) {
             #left-sidebar { max-height: 84vh; max-height: 84dvh; }
@@ -188,7 +188,7 @@
             <button class="mbtn" id="mb-scatter"><b>✨</b><span>散开</span></button>
             <button class="mbtn" id="mb-grab"><b>🖼</b><span>抓图</span></button>
             <button class="mbtn" id="mb-cam"><b>📷</b><span>镜头</span></button>
-            <button class="mbtn" id="mb-settings"><b>⚙</b><span>设置</span></button>
+            <button class="mbtn" id="mb-hide"><b>👁</b><span>隐藏</span></button><button class="mbtn" id="mb-settings"><b>⚙</b><span>设置</span></button>
         </div><script type="module">import * as THREE from 'three';
         import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
         import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -270,7 +270,7 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
         }
 
         function initDraggableTitle(){const t=document.getElementById('title-container');let d=false,ox=0,oy=0;const start=e=>{const r=t.getBoundingClientRect();d=true;ox=e.clientX-r.left;oy=e.clientY-r.top;t.style.transform='none';t.style.left=r.left+'px';t.style.top=r.top+'px';};const move=e=>{if(!d)return;const w=window.innerWidth,h=window.innerHeight;t.style.left=Math.max(-30,Math.min(w-60,Math.round(e.clientX-ox)))+'px';t.style.top=Math.max(0,Math.min(h-70,Math.round(e.clientY-oy)))+'px';};t.addEventListener('pointerdown',e=>{try{t.setPointerCapture(e.pointerId)}catch(_){};start(e);});t.addEventListener('pointermove',move);['pointerup','pointercancel','pointerleave'].forEach(n=>t.addEventListener(n,()=>{d=false;}));}
-        window.toggleUI=()=> { STATE.uiVisible=!STATE.uiVisible; document.getElementById('left-sidebar').classList.toggle('panel-hidden', !STATE.uiVisible); document.querySelector('.bottom-left-panel').classList.toggle('panel-hidden', !STATE.uiVisible); };
+        window.setHideUI=(v)=>{document.body.classList.toggle('hide-ui',v);}; window.toggleUI=()=> { STATE.uiVisible=!STATE.uiVisible; document.getElementById('left-sidebar').classList.toggle('panel-hidden', !STATE.uiVisible); document.querySelector('.bottom-left-panel').classList.toggle('panel-hidden', !STATE.uiVisible); };
         window.toggleCameraDisplay=()=> { STATE.cameraVisible=!STATE.cameraVisible; document.getElementById('webcam-wrapper').classList.toggle('camera-hidden', !STATE.cameraVisible); };
         window.toggleFullScreen=()=> { if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen(); };
         function loadTextConfig() { const s=JSON.parse(localStorage.getItem('v16_text_config')); if(s){ document.getElementById('input-line1').value=s.line1||""; document.getElementById('input-line2').value=s.line2||""; document.getElementById('font-select').value=s.fontKey||"style1"; document.getElementById('slider-fontsize').value=s.size||100; document.getElementById('color-picker').value=s.color||"#fceea7"; applyTextConfig(s.fontKey,s.line1,s.line2,s.size,s.color); } else { document.getElementById('input-line1').value="Merry"; document.getElementById('input-line2').value="Christmas"; applyTextConfig("style1","Merry","Christmas",100,"#fceea7"); } }
@@ -703,7 +703,7 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
             bind('mb-scatter', () => window.setMode('SCATTER'));
             bind('mb-grab', () => window.triggerPhotoGrab());
             bind('mb-cam', () => { if (!handLandmarker) { window.__toast&&window.__toast('正在加载手势模型（约 7.5MB，首次稍慢）…'); initMediaPipe(); } else { window.toggleCameraDisplay(); } });
-            bind('mb-settings', () => { if (window.__sheet) window.__sheet(!window.__sheetOpen); });
+            (function(){document.addEventListener('pointerdown',()=>{if(document.body.classList.contains('hide-ui')){document.body.classList.remove('hide-ui');}},true);})(); bind('mb-hide', () => { window.setHideUI&&window.setHideUI(true); document.getElementById('mobile-bar').classList.add('hidden'); setTimeout(()=>document.getElementById('mobile-bar').classList.remove('hidden'),3600); }); bind('mb-settings', () => { if (window.__sheet) window.__sheet(!window.__sheetOpen); });
 
             const XMAS_BGM=(()=>{const N={C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00};const MM=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',0.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',0.5],['F5',1],['E5',1],['E5',1],['E5',0.5],['E5',0.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',0.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',0.5],['F5',1],['E5',1],['E5',1],['E5',0.5],['E5',0.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];const BEAT=0.42;let ctx=null,gain=null,nextT=0,on=false,timer=null;const note=(t,f,d,v)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d*0.92);o.connect(g).connect(gain);o.start(t);o.stop(t+d*0.96);const o2=ctx.createOscillator(),g2=ctx.createGain();o2.type='sine';o2.frequency.value=f*2;g2.gain.setValueAtTime(0.0001,t);g2.gain.linearRampToValueAtTime(v*0.4,t+0.008);g2.gain.exponentialRampToValueAtTime(0.0001,t+d*0.5);o2.connect(g2).connect(gain);o2.start(t);o2.stop(t+d*0.55);};const sched=()=>{if(!on)return;clearTimeout(timer);let t=Math.max(nextT,ctx.currentTime+0.12);nextT=t;for(const [n,d] of MM){note(t,N[n],d*BEAT*0.95,0.2);t+=d*BEAT;}timer=setTimeout(sched,Math.max(800,(t-ctx.currentTime-1.5)*1000));};return {start(){if(ctx){if(!on){on=true;gain.gain.setTargetAtTime(0.45,ctx.currentTime,0.2);sched();}ctx.resume().catch(()=>{});return;}ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);on=true;gain.gain.setTargetAtTime(0.45,ctx.currentTime,0.4);nextT=0;sched();},toggle(){if(!ctx){this.start();return true;}on=!on;if(on){gain.gain.setTargetAtTime(0.45,ctx.currentTime,0.12);sched();}else{gain.gain.setTargetAtTime(0,ctx.currentTime,0.12);clearTimeout(timer);timer=null;}return on;}};})();
             window.startXmasBGM=()=>{try{XMAS_BGM.start();}catch(e){}};
