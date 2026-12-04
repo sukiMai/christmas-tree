@@ -256,9 +256,12 @@ const DB_NAME = "GrandTreeDB_v17_Clean";
                 if(ps?.length>0){ photoMeshGroup.clear(); particleSystem=particleSystem.filter(p=>p.type!=='PHOTO'); ps.forEach(i=>createPhotoTexture(i.data, i.id)); } 
                 
                 try{
-                    const presetPhotos=['photos/01.jpg','photos/02.jpg','photos/03.jpg','photos/04.jpg','photos/05.jpg','photos/06.jpg','photos/07.jpg','photos/08.jpg','photos/09.jpg','photos/10.jpg','photos/11.jpg','photos/12.jpg','photos/13.jpg','photos/14.jpg','photos/15.jpg'];
+                    const presetPhotos=['photos/04.jpg','photos/05.jpg','photos/06.jpg','photos/07.jpg','photos/08.jpg','photos/09.jpg','photos/10.jpg','photos/11.jpg','photos/12.jpg','photos/13.jpg','photos/14.jpg','photos/15.jpg'];
                     const hasUserPhotos=ps&&ps.some(i=>i&&i.id!=='default');
-                    if(!hasUserPhotos){
+                    const _pv='v2';
+                    const _needReload=(localStorage.getItem('presetVer')!==_pv)||!hasUserPhotos;
+                    if(_needReload){
+                        try{clearPhotosDB();localStorage.setItem('presetVer',_pv);}catch(e){}
                         photoMeshGroup.clear();
                         particleSystem=particleSystem.filter(p=>p.type!=='PHOTO');
                         for(const u of presetPhotos){
