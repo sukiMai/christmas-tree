@@ -32,7 +32,10 @@
 
         #left-sidebar, .bottom-left-panel { transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
         .panel-hidden { transform: translateX(calc(-1 * var(--panel-width) - 50px)) scale(var(--ui-scale)) !important; opacity: 0 !important; pointer-events: none !important; }
-        .hidden { display: none !important; } #exit-fs-btn{display:none;position:fixed;top:12px;right:12px;z-index:99999;padding:7px 13px;border-radius:8px;background:rgba(8,20,36,.72);color:#e8cf8a;border:1px solid rgba(212,175,55,.45);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} body.pseudo-fs #left-sidebar,body.pseudo-fs #mobile-bar,body.pseudo-fs #top-right-controls,body.pseudo-fs #webcam-wrapper,body.pseudo-fs #hint,body.pseudo-fs #diag-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s} body.pseudo-fs #exit-fs-btn{display:block} body.hide-ui #left-sidebar,body.hide-ui #mobile-bar,body.hide-ui #hint,body.hide-ui #webcam-wrapper,body.hide-ui #hud,body.hide-ui #top-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s}
+        .hidden { display: none !important; } #exit-fs-btn{display:none;position:fixed;top:12px;right:12px;z-index:99999;padding:7px 13px;border-radius:8px;background:rgba(8,20,36,.72);color:#e8cf8a;border:1px solid rgba(212,175,55,.45);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} body.pseudo-fs #left-sidebar,body.pseudo-fs #mobile-bar,body.pseudo-fs #top-right-controls,body.pseudo-fs #webcam-wrapper,body.pseudo-fs #hint,body.pseudo-fs #diag-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s} body.pseudo-fs #exit-fs-btn{display:block}
+body.pseudo-fs #canvas-container canvas{transform:scale(1.06);transition:transform .35s ease}
+body.pseudo-fs #title-container{transform:scale(.92);transition:transform .35s ease}
+body.pseudo-fs #mobile-bar,body.pseudo-fs #left-sidebar{display:none !important} body.hide-ui #left-sidebar,body.hide-ui #mobile-bar,body.hide-ui #hint,body.hide-ui #webcam-wrapper,body.hide-ui #hud,body.hide-ui #top-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s}
 
         #left-sidebar { position: absolute; top: 15px; left: 15px; width: var(--panel-width); height: calc(100vh - 30px); display: flex; flex-direction: column; gap: 8px; z-index: 20; pointer-events: none; transform: scale(var(--ui-scale)); transform-origin: top left; }
         .scroll-content { flex: 1; overflow-y: auto; pointer-events: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
@@ -167,7 +170,10 @@
             }
             .mbtn b { font-size: 19px; font-weight: 400; line-height: 1; }
             .mbtn:active { background: rgba(212,175,55,0.24); color: #fff; }
-            #mobile-bar.hidden { display: none !important; } #exit-fs-btn{display:none;position:fixed;top:12px;right:12px;z-index:99999;padding:7px 13px;border-radius:8px;background:rgba(8,20,36,.72);color:#e8cf8a;border:1px solid rgba(212,175,55,.45);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} body.pseudo-fs #left-sidebar,body.pseudo-fs #mobile-bar,body.pseudo-fs #top-right-controls,body.pseudo-fs #webcam-wrapper,body.pseudo-fs #hint,body.pseudo-fs #diag-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s} body.pseudo-fs #exit-fs-btn{display:block} body.hide-ui #left-sidebar,body.hide-ui #mobile-bar,body.hide-ui #hint,body.hide-ui #webcam-wrapper,body.hide-ui #hud,body.hide-ui #top-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s}
+            #mobile-bar.hidden { display: none !important; } #exit-fs-btn{display:none;position:fixed;top:12px;right:12px;z-index:99999;padding:7px 13px;border-radius:8px;background:rgba(8,20,36,.72);color:#e8cf8a;border:1px solid rgba(212,175,55,.45);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} body.pseudo-fs #left-sidebar,body.pseudo-fs #mobile-bar,body.pseudo-fs #top-right-controls,body.pseudo-fs #webcam-wrapper,body.pseudo-fs #hint,body.pseudo-fs #diag-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s} body.pseudo-fs #exit-fs-btn{display:block}
+body.pseudo-fs #canvas-container canvas{transform:scale(1.06);transition:transform .35s ease}
+body.pseudo-fs #title-container{transform:scale(.92);transition:transform .35s ease}
+body.pseudo-fs #mobile-bar,body.pseudo-fs #left-sidebar{display:none !important} body.hide-ui #left-sidebar,body.hide-ui #mobile-bar,body.hide-ui #hint,body.hide-ui #webcam-wrapper,body.hide-ui #hud,body.hide-ui #top-bar{opacity:0 !important;pointer-events:none !important;transition:opacity .25s}
         }
         @media (max-width: 900px) and (max-height: 460px) {
             #left-sidebar { max-height: 84vh; max-height: 84dvh; }
@@ -738,7 +744,7 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
   window.addEventListener('unhandledrejection',function(e){ var r=e.reason; show('异步错误：'+((r&&(r.message||r))||'')); });
   /* ==== 全屏兜底：不依赖主脚本，直接绑按钮 ==== */
   (function () {
-    function pseudo(on) { try { document.body.classList.toggle('pseudo-fs', !!on); } catch (e) {} }
+    function pseudo(on) { try { document.body.classList.toggle('pseudo-fs', !!on); if (window.setHideUI) window.setHideUI(!!on); } catch (e) {} }
     window.__fsFallback = function () {
       try {
         var el = document.documentElement;
@@ -747,9 +753,13 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
         var active = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
         if (active) { if (exit) { try { exit.call(document); } catch (e) {} } return; }
         if (document.body.classList.contains('pseudo-fs')) { pseudo(false); return; }
-        if (!req) { pseudo(true); return; }
+        if (!req) { pseudo(true); if (window.__toast) window.__toast('已进入全屏（伪），再点一次退出'); return; }
         var p = req.call(el);
-        if (p && p.catch) p.catch(function () { pseudo(true); });
+        setTimeout(function () {
+          var now = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || (document.webkitIsFullScreen === true ? el : null);
+          if (!now) { pseudo(true); if (window.__toast) window.__toast('已进入全屏（伪），再点一次退出'); }
+        }, 350);
+        if (p && p.catch) p.catch(function () { pseudo(true); if (window.__toast) window.__toast('浏览器拒绝真全屏，已切换伪全屏'); });
       } catch (e) { pseudo(true); }
     };
     var b = document.getElementById('fs-btn');
@@ -758,7 +768,7 @@ if(manualRotateState.x!==0||manualRotateState.y!==0){const s=CONFIG.interaction.
       b.addEventListener('click', function (ev) {
         ev.preventDefault(); ev.stopPropagation();
         if (typeof window.__toast === 'function') window.__toast('尝试全屏…');
-        setTimeout(function () { (window.toggleFullScreen || window.__fsFallback)(); }, 20);
+        setTimeout(function () { window.__fsFallback(); }, 20);
       }, false);
     }
     var x = document.getElementById('exit-fs-btn');
